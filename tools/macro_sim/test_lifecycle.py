@@ -155,6 +155,7 @@ class Lifecycle(unittest.TestCase):
 
     def test_continuation_error_shuts_down_without_releasing_file(self):
         rt = printer()
+        rt.state['quad_gantry_level']['applied'] = False
         rt.run('SET_GCODE_VARIABLE MACRO=_STARTUP_CHECK_STATE VARIABLE=ok VALUE=True')
         rt.run('START_PRINT BED=100 EXTRUDER=240 CHAMBER=50 NOZZLE=0.6')
         rt.fail_on.add('QUAD_GANTRY_LEVEL')
@@ -228,7 +229,7 @@ class Lifecycle(unittest.TestCase):
 
 class PrintStartStages(unittest.TestCase):
     def test_cold_bed_soak_decision_is_captured_before_homing(self):
-        for initial, dwell_count in ((25, 10), (100, 0)):
+        for initial, expect_soak in ((25, True), (100, False)):
             with self.subTest(initial=initial):
                 rt = printer()
                 rt.state['heater_bed']['temperature'] = initial
@@ -241,7 +242,11 @@ class PrintStartStages(unittest.TestCase):
                     return original_run(line, depth)
                 rt.run = run
                 rt.run('START_PRINT BED=100 EXTRUDER=240 CHAMBER=0 NOZZLE=0.6')
-                self.assertEqual(rt.primitives().count('G4 P60000'), dwell_count)
+                if expect_soak:
+                    self.assertEqual(phase(rt), 'soaking')
+                    self.assertFalse(rt.state['virtual_sdcard']['is_active'])
+                    rt.advance(400)
+                self.assertEqual(rt.macros['_JOB']['vars']['phase'], 'prepared')
 
     def test_hotend_alias_and_slicer_offset_reach_final_preparation(self):
         rt = printer()
@@ -293,6 +298,7 @@ class PrintStartStages(unittest.TestCase):
 
     def test_failed_probing_cannot_skip_to_final_heating(self):
         rt = printer()
+        rt.state['quad_gantry_level']['applied'] = False
         rt.macros['_STARTUP_CHECK_STATE']['vars']['ok'] = True
         rt.fail_on.add('QUAD_GANTRY_LEVEL')
         with self.assertRaises(RuntimeError):
@@ -321,6 +327,37 @@ class PrintStartStages(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     rt.run('_START_PRINT_FINAL_HEAT EXTRUDER=240')
                 self.assertEqual(rt.primitives(), [])
+
+    def test_safe_move_routes_around_cutter_pin(self):
+        # Leaving the Blobifier tray (5, 359) to front-left (25, 10) must exit X >= 40 first.
+        rt = printer()
+        rt.state['gcode_move'] = D(position=D(x=5, y=359, z=10, e=0), gcode_position=D(x=5, y=359, z=10, e=0))
+        rt.run('_SAFE_MOVE X=25 Y=10 F=15000')
+        moves = [l for l in rt.primitives() if l.startswith('G1 ')]
+        self.assertEqual(moves, ['G1 X40.0 F15000.0', 'G1 Y10.0 F15000.0', 'G1 X25.0 F15000.0'])
+
+        # Leaving back-right (175, 355) to front-left (25, 200) must move Y first, then X.
+        rt2 = printer()
+        rt2.state['gcode_move'] = D(position=D(x=175, y=355, z=10, e=0), gcode_position=D(x=175, y=355, z=10, e=0))
+        rt2.run('_SAFE_MOVE X=25 Y=200 F=15000')
+        moves2 = [l for l in rt2.primitives() if l.startswith('G1 ')]
+        self.assertEqual(moves2, ['G1 Y200.0 F15000.0', 'G1 X25.0 F15000.0'])
+
+    def test_on_resume_guards_nozzle_clean(self):
+        # Preflight pause (idle, cold): must NOT wipe the nozzle.
+        rt = printer()
+        rt.macros['_JOB']['vars']['phase'] = 'idle'
+        rt.state['extruder']['can_extrude'] = False
+        rt.run('_ON_RESUME')
+        self.assertNotIn('BLOBIFIER_CLEAN', rt.primitives())
+
+        # Mid-print pause (printing, hot): MUST wipe the nozzle.
+        rt2 = printer()
+        rt2.macros['_JOB']['vars']['phase'] = 'printing'
+        rt2.state['extruder']['can_extrude'] = True
+        rt2.run('_ON_RESUME')
+        self.assertIn('BLOBIFIER_CLEAN', rt2.primitives())
+
 
 
 class NativeKlipper(unittest.TestCase):
