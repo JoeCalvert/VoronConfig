@@ -251,8 +251,11 @@ def main():
     klipper = os.path.expanduser('~/klipper')
     if os.path.isdir(os.path.join(klipper, 'klippy')):
         # Klipper's own config reader over the repository: anything that would
-        # stop Klipper starting is refused here, before it reaches the printer
-        r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'klipper_load_check.py'),
+        # stop Klipper starting is refused here, before it reaches the printer.
+        # Prefer Klipper's own venv python (where jinja2 is installed on the Pi).
+        klippy_py = os.path.expanduser('~/klippy-env/bin/python')
+        py = klippy_py if os.path.isfile(klippy_py) else sys.executable
+        r = subprocess.run([py, os.path.join(ROOT, 'tools', 'klipper_load_check.py'),
                             '--klipper', klipper, '--root', ROOT])
         if r.returncode and not a.force:
             sys.exit('Klipper could not load this config (above). Nothing was deployed.')
