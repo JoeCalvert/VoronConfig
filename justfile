@@ -12,3 +12,10 @@ deploy host="voron.home.arpa" user="pi":
 dry-run host="voron.home.arpa" user="pi":
     git push
     ssh {{user}}@{{host}} "python3 ~/VoronConfig/tools/deploy.py --dry-run"
+
+# Pull live edits made in Fluidd (~/printer_data/config) back into this repo for `git diff` review
+pull-live host="voron.home.arpa" user="pi":
+    git ls-files '*.cfg' '*.conf' 'macros/**' 'config/**' 'mmu/**' | grep -v '^mmu/mmu_vars\.cfg$' | rsync -avz --ignore-missing-args --files-from=- {{user}}@{{host}}:~/printer_data/config/ ./
+    git status -s
+    @echo "Review with 'git diff' (note: printer.cfg SAVE_CONFIG & KlipperScreen auto-sections may show up)."
+
