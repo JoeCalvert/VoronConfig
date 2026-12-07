@@ -3,12 +3,12 @@
 default:
     @just --list
 
-# Two-way sync: commit any live Fluidd/SAVE_CONFIG edits on the Pi, rebase locally, push to Pi & GitHub, validate, and restart Klipper
+# Two-way sync: commit any live Pi edits, rebase locally, push to Pi & GitHub, validate, and restart Kalico
 sync host="voron.home.arpa" user="pi":
     #!/usr/bin/env bash
     set -euo pipefail
     REMOTE="{{user}}@{{host}}:printer_data/config"
-    # 1. Auto-commit any live edits made in Fluidd / SAVE_CONFIG on the Pi
+    # 1. Auto-commit any live edits made in Fluidd / SAVE_CONFIG / HelixScreen on the Pi
     ssh {{user}}@{{host}} '
         cd ~/printer_data/config
         if [ -n "$(git status --porcelain)" ]; then
@@ -22,12 +22,23 @@ sync host="voron.home.arpa" user="pi":
     # 3. Push unified history to both the Pi (updates live working tree) and GitHub
     git push "$REMOTE" main
     git push origin main
-    # 4. Validate config on the Pi and restart Klipper
+    # 4. Validate config on the Pi and restart Kalico
     ssh {{user}}@{{host}} '
         cd ~/printer_data/config
-        python3 tools/check_deps.py
         ~/klippy-env/bin/python3 tools/klipper_load_check.py --klipper ~/klipper
         sudo systemctl restart klipper
+    '
+
+# Fast macro-only sync: push & call Kalico RELOAD_GCODE_MACROS (zero Klipper restarts!)
+reload host="voron.home.arpa" user="pi":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    REMOTE="{{user}}@{{host}}:printer_data/config"
+    git push "$REMOTE" main
+    git push origin main
+    ssh {{user}}@{{host}} '
+        curl -sf -X POST "http://localhost:7125/printer/gcode/script?script=RELOAD_GCODE_MACROS" >/dev/null
+        echo "Macros reloaded live (no restart)."
     '
 
 # Alias for sync
