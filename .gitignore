@@ -13,3 +13,4 @@ ShakeTune_results/
 mmu/mmu_vars.cfg
 mmu.V3/
 slicer/
+*.old

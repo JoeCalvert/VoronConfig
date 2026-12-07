@@ -148,7 +148,7 @@ class Lifecycle(unittest.TestCase):
         self.assertFalse(any(l.startswith('QUAD_GANTRY_LEVEL') for l in rt.primitives()))
         rt.advance(400, lambda t: 50)
         self.assertEqual(rt.macros['_JOB']['vars']['phase'], 'prepared')
-        self.assertLess(rt.primitives().index('BED_MESH_CALIBRATE ADAPTIVE=1'), rt.primitives().index('M24'))
+        self.assertLess(rt.primitives().index('BED_MESH_CALIBRATE ADAPTIVE=1 SAVE=0'), rt.primitives().index('M24'))
         self.assertIn('TEMPERATURE_WAIT SENSOR=extruder MINIMUM=148 MAXIMUM=152', rt.primitives())
         self.assertIn('TEMPERATURE_WAIT SENSOR=extruder MINIMUM=240.0 MAXIMUM=242.0', rt.primitives())
         self.assertEqual(rt.errors, [])
