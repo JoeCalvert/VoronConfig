@@ -10,3 +10,6 @@ printer-*_*.cfg
 mmu_klipperscreen.conf.0*
 __pycache__/
 ShakeTune_results/
+mmu/mmu_vars.cfg
+mmu.V3/
+slicer/
