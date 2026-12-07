@@ -25,24 +25,46 @@ def main():
     ap.add_argument('--klipper', required=True, help='a Klipper checkout (its klippy/ is used)')
     ap.add_argument('--root', default=ROOT)
     a = ap.parse_args()
-    sys.path.insert(0, os.path.join(os.path.expanduser(a.klipper), 'klippy'))
-    import configfile
+    klipper_dir = os.path.expanduser(a.klipper)
+    sys.path.insert(0, klipper_dir)
+    try:
+        from klippy import configfile
+    except ImportError:
+        sys.path.insert(0, os.path.join(klipper_dir, 'klippy'))
+        import configfile
     import jinja2
 
     path = os.path.join(a.root, 'printer.cfg')
     data = open(path).read()
     data = data.split(AUTOSAVE)[0]
-    reader = configfile.ConfigFileReader()
     missing = []
-    real_read = reader.read_config_file
+    if hasattr(configfile, 'ConfigFileReader'):
+        reader = configfile.ConfigFileReader()
+        real_read = reader.read_config_file
 
-    def read(filename):                 # Happy Hare's links into its install dir exist only on the Pi
-        if not os.path.exists(filename):
-            missing.append(os.path.relpath(filename, a.root))
-            return ''
-        return real_read(filename)
-    reader.read_config_file = read
-    fc = reader.build_fileconfig_with_includes(data, path)
+        def read(filename):                 # Happy Hare's links into its install dir exist only on the Pi
+            if not os.path.exists(filename):
+                missing.append(os.path.relpath(filename, a.root))
+                return ''
+            return real_read(filename)
+        reader.read_config_file = read
+        fc = reader.build_fileconfig_with_includes(data, path)
+    else:
+        class _DummyGCode:
+            ready_gcode_handlers = {}
+            def register_command(self, *args, **kwargs): pass
+        class _DummyPrinter:
+            def lookup_object(self, name): return _DummyGCode()
+        reader = configfile.PrinterConfig(_DummyPrinter())
+        real_read = reader._read_config_file
+
+        def read(filename):
+            if not os.path.exists(filename):
+                missing.append(os.path.relpath(filename, a.root))
+                return ''
+            return real_read(filename)
+        reader._read_config_file = read
+        fc = reader._build_config_wrapper(data, path).fileconfig
     env = jinja2.Environment('{%', '%}', '{', '}')      # as gcode_macro.PrinterGCodeMacro
     problems, count = [], 0
     for section in fc.sections():
