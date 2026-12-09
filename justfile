@@ -22,11 +22,11 @@ sync host="voron.home.arpa" user="pi":
     # 3. Push unified history to both the Pi (updates live working tree) and GitHub
     git push "$REMOTE" main
     git push origin main
-    # 4. Validate config on the Pi and restart Kalico
+    # 4. Validate config on the Pi and trigger a clean FIRMWARE_RESTART (so CAN MCUs reset cleanly)
     ssh {{user}}@{{host}} '
         cd ~/printer_data/config
         ~/klippy-env/bin/python3 tools/klipper_load_check.py --klipper ~/klipper
-        sudo systemctl restart klipper
+        curl -sf -X POST http://localhost:7125/printer/firmware_restart >/dev/null || sudo systemctl restart klipper
     '
 
 # Fast macro-only sync: push & call Kalico RELOAD_GCODE_MACROS (zero Klipper restarts!)
