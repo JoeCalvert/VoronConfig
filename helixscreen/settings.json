@@ -16,7 +16,8 @@
     },
     "gpu_3d_blocked": false,
     "gpu_blur_blocked": false,
-    "sleep_sec": 3600
+    "sleep_sec": 3600,
+    "theme": "gruvbox"
   },
   "gcode_viewer": {
     "tube_sides": 4
@@ -44,6 +45,7 @@
       "valid": false
     }
   },
+  "language": "en",
   "log_path": "/tmp/helixscreen.log",
   "motion": {
     "jog_mode": 1
@@ -74,16 +76,97 @@
       },
       "extra_sensors": {},
       "fans": {
-        "chamber": "",
+        "chamber": "fan_generic filter",
         "exhaust": "",
         "hotend": "heater_fan hotend_fan",
         "part": "fan"
       },
       "filament": {
+        "auto_open_editor": false,
         "legacy_tool_import_done": true
       },
+      "filament_sensors": {
+        "master_enabled": true,
+        "sensors": [
+          {
+            "enabled": true,
+            "klipper_name": "filament_switch_sensor extruder",
+            "role": "none",
+            "type": "switch"
+          },
+          {
+            "enabled": true,
+            "klipper_name": "filament_switch_sensor toolhead",
+            "role": "none",
+            "type": "switch"
+          },
+          {
+            "enabled": true,
+            "klipper_name": "filament_switch_sensor mmu_entry_0",
+            "role": "none",
+            "type": "switch"
+          },
+          {
+            "enabled": true,
+            "klipper_name": "filament_switch_sensor mmu_entry_1",
+            "role": "none",
+            "type": "switch"
+          },
+          {
+            "enabled": true,
+            "klipper_name": "filament_switch_sensor mmu_entry_2",
+            "role": "none",
+            "type": "switch"
+          },
+          {
+            "enabled": true,
+            "klipper_name": "filament_switch_sensor mmu_entry_3",
+            "role": "none",
+            "type": "switch"
+          },
+          {
+            "enabled": true,
+            "klipper_name": "filament_switch_sensor mmu_entry_4",
+            "role": "none",
+            "type": "switch"
+          },
+          {
+            "enabled": true,
+            "klipper_name": "filament_switch_sensor mmu_entry_5",
+            "role": "none",
+            "type": "switch"
+          },
+          {
+            "enabled": true,
+            "klipper_name": "filament_switch_sensor mmu_entry_6",
+            "role": "none",
+            "type": "switch"
+          },
+          {
+            "enabled": true,
+            "klipper_name": "filament_switch_sensor mmu_entry_7",
+            "role": "none",
+            "type": "switch"
+          },
+          {
+            "enabled": true,
+            "klipper_name": "filament_switch_sensor encoder",
+            "role": "runout",
+            "role_user_set": true,
+            "type": "switch"
+          }
+        ]
+      },
       "hardware": {
-        "expected": [],
+        "expected": [
+          "heater_bed",
+          "extruder",
+          "fan",
+          "heater_fan hotend_fan",
+          "led caselight",
+          "filament_switch_sensor encoder",
+          "mmu"
+        ],
         "last_snapshot": {
           "fans": [
             "fan",
@@ -121,7 +204,7 @@
             "temperature_sensor Frame",
             "temperature_sensor Chamber"
           ],
-          "timestamp": "2026-12-07T03:00:06Z"
+          "timestamp": "2026-12-09T00:21:16Z"
         },
         "optional": []
       },
@@ -129,10 +212,16 @@
         "bed": "heater_bed",
         "hotend": "extruder"
       },
+      "hostname": "voron",
       "leds": {
         "auto_paired_bases": [
           "LIGHT"
         ],
+        "auto_state": {
+          "strips": [
+            "led caselight"
+          ]
+        },
         "color_presets": [
           "#FF4444",
           "#FF6B35",
@@ -146,6 +235,7 @@
         "last_color": "#FFFFFF",
         "last_white": 0.0,
         "led_on_at_start": false,
+        "light_button_pending": null,
         "macro_devices": [
           {
             "name": "Light",
@@ -158,7 +248,7 @@
         ],
         "selected": [],
         "startup_brightness": 80,
-        "strip": ""
+        "strip": "led caselight"
       },
       "maintenance": {
         "meters": {
@@ -196,16 +286,132 @@
         "turbo_inner": 10.0,
         "turbo_outer": 50.0
       },
+      "panel_widgets": {
+        "home": {
+          "default": {
+            "hash": "121a7680a30c8f26",
+            "signature": "medium|12|8|||ams_is_tool_changer=0,ams_slot_count=8|table=1"
+          },
+          "grid": "12x8",
+          "main_page_index": 0,
+          "next_page_id": 1,
+          "pages": [
+            {
+              "id": "main",
+              "widgets": [
+                {
+                  "col": 0,
+                  "colspan": 4,
+                  "enabled": true,
+                  "id": "printer_image",
+                  "row": 0,
+                  "rowspan": 4
+                },
+                {
+                  "col": 4,
+                  "colspan": 2,
+                  "enabled": true,
+                  "id": "temperature",
+                  "row": 0,
+                  "rowspan": 2
+                },
+                {
+                  "col": 8,
+                  "colspan": 2,
+                  "enabled": true,
+                  "id": "fan_stack",
+                  "row": 0,
+                  "rowspan": 2
+                },
+                {
+                  "col": 10,
+                  "colspan": 2,
+                  "enabled": true,
+                  "id": "notifications",
+                  "row": 0,
+                  "rowspan": 2
+                },
+                {
+                  "col": 0,
+                  "colspan": 8,
+                  "config": {
+                    "layout_style": "detailed"
+                  },
+                  "enabled": true,
+                  "id": "print_status",
+                  "row": 4,
+                  "rowspan": 4
+                },
+                {
+                  "col": 8,
+                  "colspan": 4,
+                  "enabled": true,
+                  "id": "temp_graph",
+                  "row": 2,
+                  "rowspan": 6
+                },
+                {
+                  "col": 4,
+                  "colspan": 4,
+                  "enabled": true,
+                  "id": "ams",
+                  "row": 2,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "led",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 2,
+                  "enabled": false,
+                  "id": "filament",
+                  "row": -1,
+                  "rowspan": 2
+                },
+                {
+                  "col": -1,
+                  "colspan": 8,
+                  "enabled": false,
+                  "id": "tips",
+                  "row": -1,
+                  "rowspan": 4
+                },
+                {
+                  "col": 6,
+                  "colspan": 2,
+                  "enabled": true,
+                  "id": "bed_temperature",
+                  "row": 0,
+                  "rowspan": 2
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "printer_name": "voron",
       "temp_sensors": {
         "bed": "heater_bed",
         "hotend": "extruder"
       },
-      "type": "Voron 2.4"
+      "type": "Voron 2.4",
+      "wizard_completed": true
     },
     "show_printer_switcher": false
   },
   "telemetry_enabled": false,
   "theme": {
     "preset": 0
-  }
+  },
+  "tour": {
+    "completed": true,
+    "last_seen_version": 2
+  },
+  "wizard_completed": true
 }
