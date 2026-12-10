@@ -17,7 +17,7 @@ travel_speed = float(v["travel_speed"]) * 60.0
 emit("_SET_STATE STATE=soaking")
 emit("G90")
 emit(f"G1 Z{sz:.1f} F{z_speed:.1f}")
-emit(f"_SAFE_MOVE X={sx:.1f} Y={sy:.1f} F{travel_speed:.1f}")
+emit(f"_SAFE_MOVE X={sx:.1f} Y={sy:.1f} F={travel_speed:.1f}")
 
 if target > 0:
     cur = float(printer["temperature_sensor Chamber"]["temperature"])
