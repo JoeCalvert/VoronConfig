@@ -2,6 +2,8 @@
 # Uses Kalico's wait_until / sleep helpers, which are immediately interrupted
 # by HEATER_INTERRUPT (called on CANCEL_PRINT) — zero M25/M24 SD hacks!
 
+import time
+
 v = printer["gcode_macro _USER_VARIABLES"]
 target = float(params.get("TEMP", 0))
 soak_min = float(params.get("SOAKTIME", 0))
@@ -23,9 +25,10 @@ if target > 0:
     cur = float(printer["temperature_sensor Chamber"]["temperature"])
     if cur < target:
         emit(f'RESPOND MSG="Heatsoak: waiting for chamber {target:.0f} C (now {cur:.1f} C, max {max_min:.0f} min)..."')
+        deadline = time.monotonic() + max_min * 60.0
         wait_until(
-            lambda: float(printer["temperature_sensor Chamber"]["temperature"]) >= target,
-            timeout=max_min * 60.0,
+            lambda: float(printer["temperature_sensor Chamber"]["temperature"]) >= target
+            or time.monotonic() >= deadline
         )
 
 if soak_min > 0:
