@@ -25,8 +25,10 @@ if target > 0 or soak_min > 0:
             emit(f'RESPOND MSG="Heatsoak: waiting for chamber {target:.0f} C (now {cur:.1f} C, max {max_min:.0f} min)..."')
             deadline = time.monotonic() + max_min * 60.0
             wait_until(
-                lambda: float(printer["temperature_sensor Chamber"]["temperature"]) >= target
-                or time.monotonic() >= deadline
+                lambda _t=target, _d=deadline, _p=printer, _tm=time: (
+                    float(_p["temperature_sensor Chamber"]["temperature"]) >= _t
+                    or _tm.monotonic() >= _d
+                )
             )
 
     if soak_min > 0:
