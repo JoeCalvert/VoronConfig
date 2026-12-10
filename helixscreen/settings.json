@@ -9,7 +9,7 @@
     "drm_device": "",
     "gcode_3d_rate": {
       "board": "unknown/4c/100bm/800x480/32bpp",
-      "rate": 13119.625,
+      "rate": 18595.22265625,
       "version": "1.1.3 (51228a1)"
     },
     "gcode_render_mode": 0,
@@ -55,10 +55,24 @@
   "motion": {
     "jog_mode": 0
   },
+  "print_start_history": {
+    "entries": [
+      {
+        "heating": 76,
+        "phases": {
+          "HOMING": 9
+        },
+        "temp_bucket": 2,
+        "timestamp": 1796920219,
+        "total": 260,
+        "window": 1
+      }
+    ]
+  },
   "printers": {
     "default": {
       "bed_occupancy": {
-        "last_occupied": "{\"filename\":\"PUG_v4_M_stp_8.0mm_part2_ABS_23m3s.gcode\",\"job_id\":\"0003FC\",\"object_height\":8.8,\"start_time\":1796917737.209996}",
+        "last_occupied": "{\"filename\":\"PUG_v4_M_stp_8.0mm_part2_ABS_23m3s.gcode\",\"job_id\":\"0003FD\",\"object_height\":8.8,\"start_time\":1796919958.8659067}",
         "outlines": "{\"filename\":\"PUG_v4_M_stp_8.0mm_part2_ABS_23m3s.gcode\",\"objects\":[[[148.8,159.5],[150.2,158.1],[163.6,155.9],[197.8,156.3],[199.1,157.0],[201.2,159.0],[201.2,170.8],[198.8,173.1],[197.4,173.6],[163.6,174.0],[150.2,171.7],[148.8,170.3],[148.8,159.5]],[[148.8,179.7],[150.2,178.3],[163.6,176.0],[197.8,176.5],[199.1,177.1],[201.2,179.2],[201.2,191.0],[199.0,193.2],[198.1,193.6],[197.2,193.7],[163.6,194.1],[150.2,191.9],[148.8,190.5],[148.8,179.7]]]}"
       },
       "default_macros": {
@@ -210,7 +224,7 @@
             "temperature_sensor Frame",
             "temperature_sensor Chamber"
           ],
-          "timestamp": "2026-12-10T16:20:36Z"
+          "timestamp": "2026-12-10T16:22:28Z"
         },
         "optional": []
       },
@@ -421,7 +435,7 @@
         "heat_rate": 0.5371643304824829
       },
       "heater_bed": {
-        "heat_rate": 1.546735405921936
+        "heat_rate": 1.6951980590820313
       }
     }
   },
