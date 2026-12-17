@@ -9,15 +9,15 @@
     "drm_device": "",
     "gcode_3d_rate": {
       "board": "unknown/4c/100bm/800x480/32bpp",
-      "rate": 24827.15625,
-      "version": "1.1.3 (51228a1)"
+      "rate": 24143.93359375,
+      "version": "1.1.4 (fc308b7)"
     },
     "gcode_render_mode": 0,
     "glass_probe": {
       "board": "egl/4c/100bm/800x480/32bpp",
-      "frame_ms": 15.335623,
+      "frame_ms": 8.628651,
       "passed": false,
-      "version": "1.1.3 (51228a1)"
+      "version": "1.1.4 (fc308b7)"
     },
     "gpu_3d_blocked": false,
     "gpu_blur_blocked": false,
@@ -65,36 +65,6 @@
         "temp_bucket": 1,
         "timestamp": 1797009036,
         "total": 41,
-        "window": 1
-      },
-      {
-        "heating": 178,
-        "phases": {
-          "SOAKING": 363
-        },
-        "temp_bucket": 2,
-        "timestamp": 1797040744,
-        "total": 497,
-        "window": 1
-      },
-      {
-        "heating": 65,
-        "phases": {
-          "SOAKING": 361
-        },
-        "temp_bucket": 2,
-        "timestamp": 1797042985,
-        "total": 445,
-        "window": 1
-      },
-      {
-        "heating": 71,
-        "phases": {
-          "SOAKING": 376
-        },
-        "temp_bucket": 2,
-        "timestamp": 1797275126,
-        "total": 468,
         "window": 1
       },
       {
@@ -190,14 +160,53 @@
         "timestamp": 1797302346,
         "total": 577,
         "window": 1
+      },
+      {
+        "heating": 73,
+        "phases": {
+          "BED_MESH": 54,
+          "HOMING": 22,
+          "QGL": 16,
+          "SOAKING": 307
+        },
+        "temp_bucket": 2,
+        "timestamp": 1797527296,
+        "total": 490,
+        "window": 1
+      },
+      {
+        "heating": 70,
+        "phases": {
+          "BED_MESH": 64,
+          "HOMING": 22,
+          "QGL": 16,
+          "SOAKING": 307
+        },
+        "temp_bucket": 2,
+        "timestamp": 1797529301,
+        "total": 503,
+        "window": 1
+      },
+      {
+        "heating": 193,
+        "phases": {
+          "BED_MESH": 56,
+          "HOMING": 8,
+          "QGL": 16,
+          "SOAKING": 307
+        },
+        "temp_bucket": 2,
+        "timestamp": 1797530796,
+        "total": 518,
+        "window": 1
       }
     ]
   },
   "printers": {
     "default": {
       "bed_occupancy": {
-        "last_occupied": "{\"filename\":\"First_Layer_Patch-0.25mm_ASA_4m24s.gcode\",\"job_id\":\"00041D\",\"object_height\":0.2,\"start_time\":1797301769.3581305}",
-        "outlines": "{\"filename\":\"First_Layer_Patch-0.25mm_ASA_4m24s.gcode\",\"objects\":[[[261.8,261.8],[286.8,261.8],[286.8,286.8],[261.8,286.8],[261.8,261.8]],[[261.8,162.5],[286.8,162.5],[286.8,187.5],[261.8,187.5],[261.8,162.5]],[[162.5,261.8],[187.5,261.8],[187.5,286.8],[162.5,286.8],[162.5,261.8]],[[162.5,162.5],[187.5,162.5],[187.5,187.5],[162.5,187.5],[162.5,162.5]],[[261.8,63.2],[286.8,63.2],[286.8,88.2],[261.8,88.2],[261.8,63.2]],[[162.5,63.2],[187.5,63.2],[187.5,88.2],[162.5,88.2],[162.5,63.2]],[[63.2,162.5],[88.2,162.5],[88.2,187.5],[63.2,187.5],[63.2,162.5]],[[63.2,261.8],[88.2,261.8],[88.2,286.8],[63.2,286.8],[63.2,261.8]],[[63.2,63.2],[88.2,63.2],[88.2,88.2],[63.2,88.2],[63.2,63.2]]]}"
+        "last_occupied": "{\"filename\":\"emax-es08maii-arm_ASA_8m56s.gcode\",\"job_id\":\"000422\",\"object_height\":7.9,\"start_time\":1797530277.5675}",
+        "outlines": "{\"filename\":\"emax-es08maii-arm_ASA_8m56s.gcode\",\"objects\":[[[153.4,172.4],[153.7,171.9],[154.2,171.6],[191.9,171.7],[196.2,174.5],[196.5,175.4],[196.5,177.7],[196.3,178.2],[195.8,178.4],[154.1,178.3],[153.7,178.1],[153.5,177.7],[153.4,172.4]]]}"
       },
       "default_macros": {
         "cooldown": "SET_HEATER_TEMPERATURE HEATER=extruder TARGET=0\nSET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=0",
@@ -348,7 +357,7 @@
             "temperature_sensor Frame",
             "temperature_sensor Chamber"
           ],
-          "timestamp": "2026-12-15T21:34:08Z"
+          "timestamp": "2026-12-17T18:19:40Z"
         },
         "optional": []
       },
@@ -399,20 +408,20 @@
           "filter": {
             "interval_h": 200,
             "notified": false,
-            "used_h": 18.680277777763592
+            "used_h": 19.211666666654263
           },
           "nozzle": {
             "interval_h": 500,
             "notified": false,
-            "used_h": 18.680277777763592
+            "used_h": 19.211666666654263
           },
           "rails": {
             "interval_h": 300,
             "notified": false,
-            "used_h": 18.680277777763592
+            "used_h": 19.211666666654263
           }
         },
-        "total_h": 18.680277777763592
+        "total_h": 19.211666666654263
       },
       "moonraker_api_key": false,
       "moonraker_host": "127.0.0.1",
@@ -547,7 +556,7 @@
       "type": "Voron 2.4",
       "wizard_completed": true,
       "z_offset": {
-        "step_index": 3
+        "step_index": 2
       }
     },
     "show_printer_switcher": false
@@ -559,10 +568,10 @@
   "thermal": {
     "rates": {
       "extruder": {
-        "heat_rate": 0.7429790496826172
+        "heat_rate": 0.7353507280349731
       },
       "heater_bed": {
-        "heat_rate": 2.0596582889556885
+        "heat_rate": 1.7959164381027222
       }
     }
   },
