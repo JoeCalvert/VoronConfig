@@ -1,0 +1,14 @@
+[Unit]
+Description=Spoolman
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/bash /home/pi/Spoolman/scripts/start.sh
+WorkingDirectory=/home/pi/Spoolman
+User=pi
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+[Match]
+Name=can*
+
+[CAN]
+BitRate=1000000
+
+[Link]
+RequiredForOnline=no

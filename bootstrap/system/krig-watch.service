@@ -1,0 +1,14 @@
+[Unit]
+Description=Krig passive read-only Moonraker watcher + HTTP data broker (Pi-local)
+After=moonraker.service network-online.target
+Wants=moonraker.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/krig
+ExecStart=%h/krig/.venv/bin/krig serve --url http://127.0.0.1:7125 --data-dir %h/printer_data/krig_data --voron-config %h/VoronConfig --max-raw-mb 200 --port 7135
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
