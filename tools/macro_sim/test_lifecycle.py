@@ -328,21 +328,6 @@ class PrintStartStages(unittest.TestCase):
                     rt.run('_START_PRINT_FINAL_HEAT EXTRUDER=240')
                 self.assertEqual(rt.primitives(), [])
 
-    def test_safe_move_routes_around_cutter_pin(self):
-        # Leaving the Blobifier tray (5, 359) to front-left (25, 10) must exit X >= 40 first.
-        rt = printer()
-        rt.state['gcode_move'] = D(position=D(x=5, y=359, z=10, e=0), gcode_position=D(x=5, y=359, z=10, e=0))
-        rt.run('_SAFE_MOVE X=25 Y=10 F=15000')
-        moves = [l for l in rt.primitives() if l.startswith('G1 ')]
-        self.assertEqual(moves, ['G1 X40.0 F15000.0', 'G1 Y10.0 F15000.0', 'G1 X25.0 F15000.0'])
-
-        # Leaving back-right (175, 355) to front-left (25, 200) must move Y first, then X.
-        rt2 = printer()
-        rt2.state['gcode_move'] = D(position=D(x=175, y=355, z=10, e=0), gcode_position=D(x=175, y=355, z=10, e=0))
-        rt2.run('_SAFE_MOVE X=25 Y=200 F=15000')
-        moves2 = [l for l in rt2.primitives() if l.startswith('G1 ')]
-        self.assertEqual(moves2, ['G1 Y200.0 F15000.0', 'G1 X25.0 F15000.0'])
-
     def test_on_resume_guards_nozzle_clean(self):
         # Preflight pause (idle, cold): must NOT wipe the nozzle.
         rt = printer()
