@@ -111,3 +111,63 @@ restore-state host="voron.home.arpa" user="pi" src="~/Backups/voron-state/latest
     ssh {{user}}@{{host}} 'sudo systemctl start Spoolman moonraker'
     echo "Restored state from $SRC_DIR and restarted Spoolman & Moonraker."
 
+# Flash-and-go: inject cloud-init user-data & network-config onto a freshly flashed Pi OS Trixie bootfs
+prepare-sd bootfs="/run/media/joe/bootfs":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    BOOT="{{bootfs}}"
+    if [ ! -d "$BOOT" ] || [ ! -f "$BOOT/config.txt" ]; then
+        echo "Expected a mounted Raspberry Pi OS bootfs partition at: $BOOT" >&2
+        echo "Pass bootfs=/path/to/bootfs if mounted elsewhere." >&2
+        exit 1
+    fi
+
+    # Optional local secrets file (never committed): WIFI_SSID, WIFI_PASSWORD, WIFI_COUNTRY, SSH_PUBKEY_FILE
+    ENV_FILE="$HOME/.config/voron-bootstrap.env"
+    if [ -f "$ENV_FILE" ]; then
+        # shellcheck disable=SC1090
+        source "$ENV_FILE"
+    fi
+
+    # Resolve SSH public key
+    PUBKEY_FILE="${SSH_PUBKEY_FILE:-}"
+    if [ -z "$PUBKEY_FILE" ]; then
+        for cand in "$HOME/.ssh/id_ed25519.pub" "$HOME/.ssh/id_rsa.pub"; do
+            if [ -f "$cand" ]; then PUBKEY_FILE="$cand"; break; fi
+        done
+    fi
+    if [ -z "$PUBKEY_FILE" ] || [ ! -f "$PUBKEY_FILE" ]; then
+        echo "No SSH public key found. Set SSH_PUBKEY_FILE in $ENV_FILE." >&2
+        exit 1
+    fi
+    SSH_PUBKEY="$(cat "$PUBKEY_FILE")"
+    TIMEZONE="${TIMEZONE:-$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)}"
+
+    # Render user-data
+    sed \
+        -e "s|__SSH_PUBKEY__|${SSH_PUBKEY}|g" \
+        -e "s|__TIMEZONE__|${TIMEZONE}|g" \
+        bootstrap/cloud-init/user-data.tmpl > "$BOOT/user-data"
+
+    # Ensure meta-data exists for NoCloud
+    [ -f "$BOOT/meta-data" ] || printf 'instance-id: voron-pi4\nlocal-hostname: voron\n' > "$BOOT/meta-data"
+
+    # Optionally render network-config if Wi-Fi credentials are configured
+    if [ -n "${WIFI_SSID:-}" ] && [ -n "${WIFI_PASSWORD:-}" ]; then
+        WIFI_COUNTRY="${WIFI_COUNTRY:-US}"
+        sed \
+            -e "s|__WIFI_SSID__|${WIFI_SSID}|g" \
+            -e "s|__WIFI_PASSWORD__|${WIFI_PASSWORD}|g" \
+            -e "s|__WIFI_COUNTRY__|${WIFI_COUNTRY}|g" \
+            bootstrap/cloud-init/network-config.tmpl > "$BOOT/network-config"
+        echo "Wrote $BOOT/network-config (Ethernet + Wi-Fi '$WIFI_SSID')."
+    else
+        echo "No WIFI_SSID/WIFI_PASSWORD set in $ENV_FILE — leaving network-config untouched (Ethernet DHCP / Imager settings)."
+    fi
+
+    sync
+    echo "Wrote $BOOT/user-data (key: $PUBKEY_FILE, tz: $TIMEZONE)."
+    echo "Safely eject the SD card, boot the Pi, and wait ~5-10 min for auto-bootstrap + reboot."
+    echo "Then run: just restore-state"
+
+

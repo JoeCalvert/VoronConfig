@@ -2,20 +2,28 @@
 
 Rebuild the Voron Raspberry Pi 4 cleanly onto a fresh SD card (or USB SSD) without dragging along years of old backups, unused repos, or legacy KlipperScreen/Debian crud.
 
-## 1. Flash OS (Zero-Touch Networking & SSH)
+## 1. Flash & Go (Zero-Touch via Raspberry Pi OS Trixie `cloud-init`)
 
-Use **Raspberry Pi Imager**:
-1. **OS:** Raspberry Pi OS Lite (64-bit) (Debian Trixie/Bookworm)
-2. **OS Customisation** (gear icon / Edit Settings):
-   - **Hostname:** `voron`
-   - **Username:** `pi`
-   - **Wi-Fi:** Pre-fill your SSID, password, and country *(or leave blank if using Ethernet — you can also manage Wi-Fi later directly on the printer's HelixScreen display via NetworkManager)*
-   - **SSH:** Enable SSH with your laptop's public key
-3. Flash, boot the Pi, and SSH in: `ssh pi@voron.local` (or `pi@voron.home.arpa`).
+1. Flash **Raspberry Pi OS Lite (64-bit, Debian Trixie)** onto an SD card or USB SSD using Raspberry Pi Imager (you don't even need OS Customisation if you use `just prepare-sd`).
+2. *(Optional, one-time on your laptop)* Create `~/.config/voron-bootstrap.env` (never committed to Git) for Wi-Fi:
+   ```bash
+   WIFI_SSID="YourSSID"
+   WIFI_PASSWORD="YourPassword"
+   WIFI_COUNTRY="US"
+   ```
+3. With the freshly flashed `bootfs` partition mounted, run:
+   ```bash
+   just prepare-sd
+   ```
+   This injects `user-data` (hostname `voron`, user `pi`, your SSH public key, timezone, and automatic first-boot run of `bootstrap/install.sh`) and `network-config` onto `bootfs`.
+4. Safely eject, insert into the Pi, and power on. On first boot, `cloud-init` brings up networking, clones `VoronConfig`, runs `bootstrap/install.sh` (logged to `/var/log/voron-bootstrap.log`), and reboots straight into **Kalico + Moonraker + Fluidd + HelixScreen + Spoolman**.
+5. If you ever need to change Wi-Fi later, use **HelixScreen's built-in Wi-Fi settings** directly on the printer's touchscreen (backed by NetworkManager).
 
 > **Tip (No-SD-card-wear option):** Your Pi 4 bootloader already has USB boot enabled (`BOOT_ORDER=0xf41`), so you can flash the exact same image to a small USB SSD/flash drive if the microSD slot or card gives trouble.
 
-## 2. Run the Bootstrap Script
+## 2. Manual Run (Alternative)
+
+If you prefer running the bootstrap manually over SSH instead of via `cloud-init`:
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git

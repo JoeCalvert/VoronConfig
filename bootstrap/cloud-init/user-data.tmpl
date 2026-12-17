@@ -1,0 +1,34 @@
+#cloud-config
+# Voron Pi 4 zero-touch first-boot provisioning (Raspberry Pi OS Trixie)
+# Rendered onto `bootfs/user-data` by `just prepare-sd`.
+
+hostname: voron
+manage_etc_hosts: true
+timezone: __TIMEZONE__
+
+users:
+  - name: pi
+    groups: [adm, dialout, cdrom, sudo, audio, video, plugdev, games, users, input, render, netdev, gpio, i2c, spi]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - __SSH_PUBKEY__
+
+enable_ssh: true
+ssh_pwauth: false
+
+package_update: true
+packages:
+  - git
+  - curl
+
+runcmd:
+  - [su, -l, pi, -c, "mkdir -p ~/printer_data && git clone https://github.com/JoeCalvert/VoronConfig.git ~/printer_data/config"]
+  - [su, -l, pi, -c, "bash ~/printer_data/config/bootstrap/install.sh 2>&1 | tee /tmp/voron-bootstrap.log"]
+  - [cp, /tmp/voron-bootstrap.log, /var/log/voron-bootstrap.log]
+
+power_state:
+  mode: reboot
+  message: "Voron bootstrap complete — rebooting into Kalico + HelixScreen"
+  condition: true
